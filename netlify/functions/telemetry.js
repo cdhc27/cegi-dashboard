@@ -1,4 +1,4 @@
-const PINS = ["V0","V1","V2","V3","V4","V8","V9","V13","V14","V16"];
+const PINS = ["V0","V1","V2","V3","V4","V8","V9","V13","V14","V16","V18","V19","V23","V24","V25","V29"];
 
 exports.handler = async function () {
   const token = process.env.BLYNK_AUTH_TOKEN;
