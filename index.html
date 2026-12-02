@@ -87,7 +87,49 @@
       </section>
 
       <section class="section">
-        <div class="section-heading"><span class="section-index blue">03</span><h2>Parâmetros elétricos</h2><span class="section-line"></span><span class="section-note">REDE ELÉTRICA</span></div>
+        <div class="section-heading"><span class="section-index">03</span><h2>Proteção e status do sistema</h2><span class="section-line"></span><span class="section-note">ESTADO ATUAL</span></div>
+        <div class="status-grid">
+          <article class="status-card" id="protectionCard">
+            <div class="status-card-top"><span class="small-label">PROTEÇÃO ELÉTRICA</span><span class="state-pill" id="protectionPill">AGUARDANDO</span></div>
+            <strong id="protectionTitle">Monitoramento ativo</strong>
+            <p id="protectionDescription">Aguardando atualização do estado de tensão.</p>
+          </article>
+          <article class="status-card" id="relayCard">
+            <div class="status-card-top"><span class="small-label">CARGAS / RELÉ</span><span class="state-pill" id="relayPill">—</span></div>
+            <strong id="relayTitle">Estado não informado</strong>
+            <p id="relayDescription">O estado do relé será atualizado pelo dispositivo.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading"><span class="section-index blue">04</span><h2>Acompanhamento da faturação</h2><span class="section-line"></span><span class="section-note">REFERÊNCIA E PROJEÇÃO</span></div>
+        <div class="billing-grid">
+          <article class="metric-card">
+            <div class="metric-label"><span>CONTA ANTERIOR</span><span class="metric-symbol muted">R$</span></div>
+            <div class="metric-value"><strong id="previousBill">—</strong></div>
+            <div class="metric-foot">Valor da última fatura informado</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label"><span>PROJEÇÃO DA PRÓXIMA CONTA</span><span class="metric-symbol">↗</span></div>
+            <div class="metric-value"><strong id="projectedBill">—</strong></div>
+            <div class="metric-foot">Estimativa do ciclo atual</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label"><span>DIAS DO CICLO</span><span class="metric-symbol muted">◷</span></div>
+            <div class="metric-value"><strong id="billingDays">—</strong></div>
+            <div class="metric-foot" id="billingDaysCaption">Dias decorridos / duração do ciclo</div>
+          </article>
+        </div>
+        <div class="billing-comparison">
+          <div class="billing-bar-head"><span>VALOR acumulado</span><strong id="costVsPrevious">—</strong></div>
+          <div class="billing-track"><span id="billingBar"></span></div>
+          <p id="billingCaption">Comparação com a conta anterior e projeção da próxima fatura.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading"><span class="section-index blue">05</span><h2>Parâmetros elétricos</h2><span class="section-line"></span><span class="section-note">REDE ELÉTRICA</span></div>
         <div class="metrics metrics-three">
           <article class="metric-card electric">
             <div class="metric-label"><span>TENSÃO</span><span class="metric-symbol">ϟ</span></div>
@@ -114,7 +156,7 @@
         <div><strong>CEGI <span>·</span> SMART ENERGY</strong><p>Monitoramento inteligente para uma gestão consciente da energia.</p></div>
         <div class="footer-right"><span id="dataSource">FONTE: BLYNK CLOUD</span><span>PAINEL PÚBLICO · SOMENTE LEITURA</span></div>
       </section>
-      <p class="disclaimer" id="disclaimer">Os valores apresentados dependem da conexão com o dispositivo e podem sofrer atraso de atualização.</p>
+      <p class="disclaimer" id="disclaimer">Os valores apresentados dependem da conexão com o dispositivo e podem sofrer atraso de atualização. Painel público somente para visualização.</p>
     </main>
   </div>
   <script src="/app.js"></script>

@@ -2,11 +2,43 @@ const REFRESH_MS = 5000;
 const $ = (id) => document.getElementById(id);
 const format = (value, digits=2) => {
   const n = Number(value);
-  return Number.isFinite(n) ? n.toLocaleString("pt-BR", {minimumFractionDigits: digits, maximumFractionDigits: digits}) : "—";
+  return Number.isFinite(n) ? n.toLocaleString("pt-BR", {minimumFractionDigits:digits, maximumFractionDigits:digits}) : "—";
 };
-function setText(id, value) { $(id).textContent = value; }
-function money(value) { return Number.isFinite(Number(value)) ? "R$ " + format(value, 2) : "—"; }
+function setText(id, value) { const el = $(id); if (el) el.textContent = value; }
+function money(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? "R$ " + format(n, 2) : "—";
+}
+function setStateCard(cardId, pillId, state, title, description, tone) {
+  const card = $(cardId);
+  const pill = $(pillId);
+  if (card) card.dataset.state = tone || "neutral";
+  if (pill) pill.textContent = state;
+  setText(cardId === "protectionCard" ? "protectionTitle" : cardId === "relayCard" ? "relayTitle" : "scenarioTitle", title);
+  setText(cardId === "protectionCard" ? "protectionDescription" : cardId === "relayCard" ? "relayDescription" : "scenarioDescription", description);
+}
+function renderProtection(data) {
+  const cause = Number(data.V19);
+  const relayOff = Number(data.V18) === 1;
+  let state = "NORMAL", title = "Tensão dentro da condição monitorada", desc = "Nenhuma causa de proteção informada.", tone = "normal";
+  if (cause === 1) {
+    state = "SOBRETENSÃO"; title = "Proteção por sobretensão"; desc = "O sistema identificou tensão acima do limite."; tone = "danger";
+  } else if (cause === 2) {
+    state = "SUBTENSÃO"; title = "Proteção por subtensão"; desc = "O sistema identificou tensão abaixo do limite."; tone = "danger";
+  }
+  if (relayOff && cause === 0) {
+    state = "DESLIGADO"; title = "Cargas desconectadas"; desc = "O relé informa que as cargas estão desligadas. A causa pode ser comando manual ou proteção."; tone = "warning";
+  }
+  setText("protectionPill", state);
+  setText("protectionTitle", title);
+  setText("protectionDescription", desc);
+  if ($("protectionCard")) $("protectionCard").dataset.state = tone;
 
+  setText("relayPill", relayOff ? "DESLIGADO" : "CONECTADO");
+  setText("relayTitle", relayOff ? "Cargas desconectadas" : "Cargas conectadas");
+  setText("relayDescription", relayOff ? "O dispositivo informa que o relé está em estado desligado." : "O dispositivo informa que o relé está em estado conectado.");
+  if ($("relayCard")) $("relayCard").dataset.state = relayOff ? "warning" : "normal";
+}
 async function refresh() {
   try {
     const response = await fetch("/.netlify/functions/telemetry", {cache:"no-store"});
@@ -26,9 +58,24 @@ async function refresh() {
     setText("referenceKwh", format(data.V16, 2));
 
     const pct = Number(data.V14);
-    const width = Number.isFinite(pct) ? Math.max(0, Math.min(100, Math.abs(pct) / 100 * 100)) : 0;
-    $("comparisonBar").style.width = width + "%";
+    const width = Number.isFinite(pct) ? Math.max(0, Math.min(100, Math.abs(pct))) : 0;
+    if ($("comparisonBar")) $("comparisonBar").style.width = width + "%";
     setText("comparisonCaption", Number.isFinite(pct) ? (pct > 0 ? "Consumo acima da referência" : pct < 0 ? "Consumo abaixo da referência" : "Consumo igual à referência") : "Aguardando leitura");
+
+    renderProtection(data);
+
+    setText("previousBill", money(data.V23));
+    setText("projectedBill", money(data.V29));
+    setText("billingDays", `${format(data.V24,0)} / ${format(data.V25,0)}`);
+    setText("billingDaysCaption", "Dias decorridos / dias do ciclo");
+
+    const cost = Number(data.V4), previous = Number(data.V23);
+    const ratio = previous > 0 && Number.isFinite(cost) ? cost / previous : 0;
+    if ($("billingBar")) $("billingBar").style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
+    setText("costVsPrevious", previous > 0 ? `${format(ratio * 100, 1)}% da conta anterior` : "Conta anterior não configurada");
+    setText("billingCaption", previous > 0
+      ? `Custo acumulado de ${money(cost)} em comparação com a conta anterior de ${money(previous)}.`
+      : "Configure o valor da conta anterior no Blynk para habilitar esta comparação.");
 
     $("connectionDot").className = "live-dot online";
     setText("connectionText", "SISTEMA ONLINE");
