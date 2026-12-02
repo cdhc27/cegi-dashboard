@@ -1,164 +1,100 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101512">
-  <meta name="description" content="CEGI — Centro de Gestão Energética Inteligente. Monitoramento de energia em tempo real.">
-  <title>CEGI | Monitoramento energético</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b100e">
+  <meta name="description" content="CEGI — Centro de Gestão Energética Inteligente."><title>CEGI | Gestão inteligente de energia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="shell">
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#inicio" aria-label="CEGI início"><span class="brand-mark"><i></i><i></i><i></i></span><span><b>CEGI</b><small>SMART ENERGY</small></span></a>
+    <div class="nav-caption">MENU PRINCIPAL</div>
+    <nav class="side-nav" aria-label="Navegação principal">
+      <button class="nav-link active" data-view="inicio"><span class="nav-icon">⌂</span>Início</button>
+      <button class="nav-link" data-view="consumo"><span class="nav-icon">▥</span>Consumo e economia</button>
+      <button class="nav-link" data-view="protecao"><span class="nav-icon">⬡</span>Proteção</button>
+      <button class="nav-link" data-view="notificacoes"><span class="nav-icon">♧</span>Notificações <span class="nav-count" id="navNotificationCount">0</span></button>
+      <button class="nav-link" data-view="ajuda"><span class="nav-icon">▤</span>Centro de ajuda</button>
+    </nav>
+    <div class="sidebar-bottom"><span class="live-dot" id="connectionDot"></span><div><b id="connectionText">CONECTANDO</b><small>Conexão com Blynk</small></div></div>
+  </aside>
+
+  <div class="main-column">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="CEGI início">
-        <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span><strong>CEGI</strong><small>GESTÃO INTELIGENTE DE ENERGIA</small></span>
-      </a>
-      <div class="top-right">
-        <span class="live-dot" id="connectionDot"></span>
-        <span id="connectionText">CONECTANDO</span>
-        <span class="top-divider"></span>
-        <span class="updated">ATUALIZADO <b id="lastUpdated">--:--:--</b></span>
-      </div>
+      <div class="mobile-brand"><span class="brand-mark"><i></i><i></i><i></i></span><b>CEGI</b></div>
+      <div class="breadcrumb"><span>CEGI</span><i>/</i><b id="pageTitle">Início</b></div>
+      <div class="top-actions"><span class="updated">ATUALIZADO <b id="lastUpdated">--:--:--</b></span><button class="icon-button notification-shortcut" data-go="notificacoes" aria-label="Abrir notificações">♧<span id="topNotificationDot" class="unread-dot"></span></button></div>
     </header>
 
-    <main>
-      <section class="hero">
-        <div>
-          <p class="eyebrow">CENTRO DE GESTÃO ENERGÉTICA INTELIGENTE</p>
-          <h1>Energia sob <em>controle.</em></h1>
-          <p class="hero-copy">Acompanhe o desempenho elétrico e o consumo do sistema em um só lugar.</p>
+    <main class="content">
+      <div id="connectionBanner" class="connection-banner hidden">Não foi possível atualizar os dados do dispositivo. Tentando novamente automaticamente.</div>
+
+      <!-- INÍCIO -->
+      <section class="view active" id="view-inicio">
+        <div class="welcome-row"><div><p class="eyebrow">CENTRO DE GESTÃO ENERGÉTICA INTELIGENTE</p><h1>Energia sob <em>controle.</em></h1><p class="subheading">Uma visão clara do consumo, dos custos e das condições do seu fornecimento.</p></div><div class="monitor-chip"><span class="live-dot" id="heroLiveDot"></span><div><small>MONITORAMENTO</small><b id="statusLabel">Aguardando dados</b></div></div></div>
+        <div class="section-title"><div><span class="eyebrow">VISÃO GERAL</span><h2>Resumo do seu lar</h2></div><span class="section-date" id="todayLabel">HOJE</span></div>
+        <div class="overview-grid">
+          <article class="data-card primary-card"><div class="card-top"><span>CONSUMO DE HOJE</span><span class="card-glyph">ϟ</span></div><div class="big-value"><b id="todayKwh">—</b><small>kWh</small></div><p>Energia consumida no dia</p><div class="card-bottom"><span id="dailyChange">—</span><span>vs. ontem</span></div></article>
+          <article class="data-card"><div class="card-top"><span>CUSTO ACUMULADO</span><span class="card-glyph blue">R$</span></div><div class="big-value"><b id="cost">—</b></div><p>Estimativa conforme tarifa configurada</p><div class="card-bottom"><span id="rate">—</span><span>R$/kWh</span></div></article>
+          <article class="data-card supply-card" id="supplyCard"><div class="card-top"><span>ESTADO DO FORNECIMENTO</span><span class="state-pill" id="supplyPill">AGUARDANDO</span></div><div class="supply-main"><span class="supply-symbol">⌂</span><div><b id="supplyTitle">Aguardando estado</b><p id="supplyDescription">O estado será atualizado pelo dispositivo.</p></div></div><div class="card-bottom"><span id="protectionSummary">Proteção em monitoramento</span></div></article>
         </div>
-        <div class="hero-status">
-          <span class="status-icon">⌁</span>
-          <div><small>STATUS DO MONITORAMENTO</small><strong id="statusLabel">Aguardando dados</strong></div>
+        <div class="section-title compact"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Indicadores elétricos</h2></div><button class="text-link" data-go="protecao">Ver proteção <span>→</span></button></div>
+        <div class="mini-grid">
+          <article class="mini-card"><span>TENSÃO</span><b><span id="voltage">—</span><small>V</small></b><i>Valor eficaz medido</i></article>
+          <article class="mini-card"><span>CORRENTE</span><b><span id="current">—</span><small>A</small></b><i>Corrente medida</i></article>
+          <article class="mini-card"><span>POTÊNCIA APARENTE</span><b><span id="power">—</span><small>VA</small></b><i>Potência aparente</i></article>
+          <article class="mini-card"><span>CONSUMO TOTAL</span><b><span id="totalKwh">—</span><small>kWh</small></b><i>Energia acumulada</i></article>
         </div>
+        <div class="home-lower-grid"><article class="panel"><div class="panel-heading"><div><span class="eyebrow">ECONOMIA</span><h3>Acompanhamento da fatura</h3></div><button class="text-link" data-go="consumo">Detalhes →</button></div><div class="bill-preview"><div><small>CONTA ANTERIOR</small><b id="previousBill">—</b></div><div><small>PRÓXIMA CONTA · PROJEÇÃO</small><b id="projectedBill">—</b></div></div><div class="cycle-row"><span id="billingDays">—</span><small id="billingDaysCaption">Dias do ciclo de faturamento</small></div></article>
+          <article class="panel notification-preview"><div class="panel-heading"><div><span class="eyebrow">ATIVIDADE</span><h3>Notificações recentes</h3></div><button class="text-link" data-go="notificacoes">Ver todas →</button></div><div id="homeNotifications" class="empty-state small-empty">As notificações detectadas durante esta sessão aparecerão aqui.</div></article></div>
       </section>
 
-      <section class="section">
-        <div class="section-heading"><span class="section-index">01</span><h2>Consumo energético</h2><span class="section-line"></span><span class="section-note">ENERGIA</span></div>
-        <div class="metrics metrics-three">
-          <article class="metric-card accent-green">
-            <div class="metric-label"><span>CONSUMO DE HOJE</span><span class="metric-symbol">↗</span></div>
-            <div class="metric-value"><strong id="todayKwh">—</strong><small>kWh</small></div>
-            <div class="metric-foot">Consumo diário acumulado</div>
-          </article>
-          <article class="metric-card">
-            <div class="metric-label"><span>CONSUMO DE ONTEM</span><span class="metric-symbol muted">◎</span></div>
-            <div class="metric-value"><strong id="referenceKwh">—</strong><small>kWh</small></div>
-            <div class="metric-foot">Consumo diário anterior</div>
-          </article>
-          <article class="metric-card">
-            <div class="metric-label"><span>CONSUMO TOTAL</span><span class="metric-symbol muted">▥</span></div>
-            <div class="metric-value"><strong id="totalKwh">—</strong><small>kWh</small></div>
-            <div class="metric-foot">Energia acumulada</div>
-          </article>
-        </div>
-        <div class="comparison-card">
-          <div><span class="small-label">VARIAÇÃO EM RELAÇÃO A ONTEM</span><strong id="dailyChange">—</strong></div>
-          <div class="comparison-track"><span id="comparisonBar"></span></div>
-          <span class="comparison-caption" id="comparisonCaption">Aguardando leitura de consumo</span>
-        </div>
+      <!-- CONSUMO E ECONOMIA -->
+      <section class="view" id="view-consumo">
+        <div class="page-intro"><p class="eyebrow">ANÁLISE DE DESEMPENHO</p><h1>Consumo <em>e economia.</em></h1><p class="subheading">Acompanhe tendências ilustrativas, custos e estimativas da fatura.</p></div>
+        <div class="section-title"><div><span class="eyebrow">ESTATÍSTICAS</span><h2>Seu perfil de consumo</h2></div><div class="period-switch" role="group" aria-label="Período do gráfico"><button class="period-btn active" data-period="day">Dia</button><button class="period-btn" data-period="week">Semana</button><button class="period-btn" data-period="month">Mês</button></div></div>
+        <div class="stats-grid"><article class="data-card"><span class="card-top">CONSUMO DO PERÍODO</span><div class="big-value"><b id="periodTotal">—</b><small>kWh</small></div><p>Valor ilustrativo para visualização</p></article><article class="data-card"><span class="card-top">MÉDIA DIÁRIA</span><div class="big-value"><b id="periodAverage">—</b><small>kWh</small></div><p>Média estimada do período exibido</p></article><article class="data-card"><span class="card-top">MAIOR CONSUMO</span><div class="big-value"><b id="periodPeak">—</b><small>kWh</small></div><p id="periodPeakLabel">Pico do período ilustrativo</p></article></div>
+        <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">HISTÓRICO ILUSTRATIVO</span><h3 id="chartTitle">Consumo ao longo do dia</h3></div><span class="legend"><i></i>Consumo (kWh)</span></div><div class="chart-wrap" id="consumptionChart" aria-label="Gráfico ilustrativo de consumo"></div><p class="chart-note">Gráfico demonstrativo com dados fictícios. Não representa um histórico de medições armazenadas.</p></article>
+        <div class="section-title compact"><div><span class="eyebrow">GESTÃO FINANCEIRA</span><h2>Custos e faturamento</h2></div></div>
+        <div class="stats-grid"><article class="data-card"><span class="card-top">CUSTO ACUMULADO</span><div class="big-value"><b id="economyCost">—</b></div><p>Valor atual recebido do Blynk</p></article><article class="data-card"><span class="card-top">TARIFA CONFIGURADA</span><div class="big-value"><b id="economyRate">—</b><small>R$/kWh</small></div><p>Configuração administrada no Blynk</p></article><article class="data-card"><span class="card-top">LIMITE ECONÔMICO</span><div class="big-value"><b id="economyLimit">—</b></div><p>Limite definido no sistema</p></article></div>
+        <div class="billing-grid"><article class="panel"><span class="eyebrow">FATURA ANTERIOR</span><h3 class="bill-amount" id="billPreviousLarge">—</h3><p>Valor de referência informado no sistema.</p></article><article class="panel"><span class="eyebrow">PRÓXIMA FATURA · PROJEÇÃO</span><h3 class="bill-amount" id="billProjectionLarge">—</h3><p>Estimativa para o ciclo atual, conforme os dados disponíveis.</p></article><article class="panel"><span class="eyebrow">CICLO DE FATURAMENTO</span><h3 class="bill-amount" id="billCycleLarge">—</h3><p id="billCycleCaption">Dias decorridos e duração do ciclo.</p></article></div>
+        <article class="panel comparison-panel"><div class="panel-heading"><div><span class="eyebrow">COMPARAÇÃO</span><h3>Custo atual x fatura anterior</h3></div><b id="costVsPrevious">—</b></div><div class="comparison-track"><span id="billingBar"></span></div><p id="billingCaption">A comparação será exibida quando houver valor de referência.</p></article>
       </section>
 
-      <section class="section">
-        <div class="section-heading"><span class="section-index blue">02</span><h2>Gestão econômica</h2><span class="section-line"></span><span class="section-note">CUSTOS</span></div>
-        <div class="economy-grid">
-          <article class="metric-card cost-card">
-            <div class="metric-label"><span>CUSTO ACUMULADO</span><span class="metric-symbol">R$</span></div>
-            <div class="metric-value"><strong id="cost">—</strong></div>
-            <div class="metric-foot">Estimativa conforme tarifa configurada</div>
-          </article>
-          <article class="metric-card">
-            <div class="metric-label"><span>TARIFA DE ENERGIA</span><span class="metric-symbol muted">▤</span></div>
-            <div class="metric-value"><strong id="rate">—</strong><small>R$/kWh</small></div>
-            <div class="metric-foot">Valor configurado no sistema</div>
-          </article>
-          <article class="limit-card">
-            <div class="limit-top"><span class="small-label">LIMITE ECONÔMICO</span><span class="limit-tag">CONFIGURADO</span></div>
-            <strong id="limit">—</strong>
-            <p>Limite de custo definido para acompanhamento.</p>
-          </article>
-        </div>
+      <!-- PROTEÇÃO -->
+      <section class="view" id="view-protecao">
+        <div class="page-intro"><p class="eyebrow">MONITORAMENTO ELÉTRICO</p><h1>Proteção do <em>fornecimento.</em></h1><p class="subheading">Acompanhe as condições elétricas e o estado atual do fornecimento.</p></div>
+        <div class="protection-hero" id="protectionHero"><div class="protection-emblem">⌂</div><div><span class="eyebrow">ESTADO DO FORNECIMENTO</span><h2 id="protectionSupplyTitle">Aguardando dados</h2><p id="protectionSupplyDesc">O estado será atualizado automaticamente.</p></div><span class="state-pill" id="protectionSupplyPill">AGUARDANDO</span></div>
+        <div class="section-title compact"><div><span class="eyebrow">PARÂMETROS EM TEMPO REAL</span><h2>Condições da rede</h2></div></div>
+        <div class="mini-grid protection-metrics"><article class="mini-card"><span>TENSÃO</span><b><span id="voltageProtection">—</span><small>V</small></b><i>Leitura do dispositivo</i></article><article class="mini-card"><span>CORRENTE</span><b><span id="currentProtection">—</span><small>A</small></b><i>Leitura do dispositivo</i></article><article class="mini-card"><span>POTÊNCIA APARENTE</span><b><span id="powerProtection">—</span><small>VA</small></b><i>Leitura do dispositivo</i></article></div>
+        <div class="section-title compact"><div><span class="eyebrow">RESPOSTA DO SISTEMA</span><h2>Como a proteção está atuando</h2></div></div>
+        <article class="panel protection-info"><div class="info-row"><span class="info-icon">✓</span><div><b>Monitoramento contínuo</b><p>O CEGI acompanha os parâmetros elétricos informados pelo dispositivo.</p></div></div><div class="info-row"><span class="info-icon">⌁</span><div><b>Interrupção do fornecimento</b><p>Quando uma condição de proteção é confirmada, o sistema pode interromper o fornecimento às cargas do protótipo.</p></div></div><div class="info-row"><span class="info-icon">↻</span><div><b>Retorno à condição normal</b><p>O estado é atualizado conforme a lógica de proteção implementada no dispositivo.</p></div></div></article>
       </section>
 
-      <section class="section">
-        <div class="section-heading"><span class="section-index">03</span><h2>Proteção e status do sistema</h2><span class="section-line"></span><span class="section-note">ESTADO ATUAL</span></div>
-        <div class="status-grid">
-          <article class="status-card" id="protectionCard">
-            <div class="status-card-top"><span class="small-label">PROTEÇÃO ELÉTRICA</span><span class="state-pill" id="protectionPill">AGUARDANDO</span></div>
-            <strong id="protectionTitle">Monitoramento ativo</strong>
-            <p id="protectionDescription">Aguardando atualização do estado de tensão.</p>
-          </article>
-          <article class="status-card" id="relayCard">
-            <div class="status-card-top"><span class="small-label">CARGAS / RELÉ</span><span class="state-pill" id="relayPill">—</span></div>
-            <strong id="relayTitle">Estado não informado</strong>
-            <p id="relayDescription">O estado do relé será atualizado pelo dispositivo.</p>
-          </article>
-        </div>
+      <!-- NOTIFICAÇÕES -->
+      <section class="view" id="view-notificacoes">
+        <div class="page-intro"><p class="eyebrow">CENTRO DE ALERTAS</p><h1>Central de <em>notificações.</em></h1><p class="subheading">Acompanhe os eventos identificados pelo CEGI durante esta sessão.</p></div>
+        <div class="notification-toolbar"><div class="filter-group"><label for="notificationType">Categoria</label><select id="notificationType"><option value="all">Todas</option><option value="protection">Proteção</option><option value="supply">Fornecimento</option><option value="economy">Economia</option><option value="consumption">Consumo</option></select></div><div class="filter-group"><label for="notificationDate">Data</label><input id="notificationDate" type="date"></div><button class="secondary-button" id="clearFilters">Limpar filtros</button></div>
+        <div class="notification-list" id="notificationList"><div class="empty-state">Nenhuma notificação detectada nesta sessão. Quando Blynk informar uma mudança relevante, ela aparecerá aqui.</div></div>
+        <p class="session-note">O histórico é temporário: permanece enquanto esta página estiver aberta e não é armazenado em uma base de dados.</p>
       </section>
 
-      <section class="section">
-        <div class="section-heading"><span class="section-index blue">04</span><h2>Acompanhamento da faturação</h2><span class="section-line"></span><span class="section-note">REFERÊNCIA E PROJEÇÃO</span></div>
-        <div class="billing-grid">
-          <article class="metric-card">
-            <div class="metric-label"><span>CONTA ANTERIOR</span><span class="metric-symbol muted">R$</span></div>
-            <div class="metric-value"><strong id="previousBill">—</strong></div>
-            <div class="metric-foot">Valor da última fatura informado</div>
-          </article>
-          <article class="metric-card">
-            <div class="metric-label"><span>PROJEÇÃO DA PRÓXIMA CONTA</span><span class="metric-symbol">↗</span></div>
-            <div class="metric-value"><strong id="projectedBill">—</strong></div>
-            <div class="metric-foot">Estimativa do ciclo atual</div>
-          </article>
-          <article class="metric-card">
-            <div class="metric-label"><span>DIAS DO CICLO</span><span class="metric-symbol muted">◷</span></div>
-            <div class="metric-value"><strong id="billingDays">—</strong></div>
-            <div class="metric-foot" id="billingDaysCaption">Dias decorridos / duração do ciclo</div>
-          </article>
-        </div>
-        <div class="billing-comparison">
-          <div class="billing-bar-head"><span>VALOR acumulado</span><strong id="costVsPrevious">—</strong></div>
-          <div class="billing-track"><span id="billingBar"></span></div>
-          <p id="billingCaption">Comparação com a conta anterior e projeção da próxima fatura.</p>
-        </div>
+      <!-- AJUDA -->
+      <section class="view" id="view-ajuda">
+        <div class="page-intro"><p class="eyebrow">CONHECIMENTO E ORIENTAÇÃO</p><h1>Centro de <em>ajuda.</em></h1><p class="subheading">Entenda seu consumo e descubra maneiras de utilizar energia com mais consciência.</p></div>
+        <div class="section-title"><div><span class="eyebrow">EDUCAÇÃO ENERGÉTICA</span><h2>Pequenas atitudes, grandes diferenças</h2></div></div>
+        <div class="tips-grid"><article class="tip-card"><span>01</span><h3>Evite o consumo em espera</h3><p>Equipamentos em modo stand-by podem continuar consumindo energia. Desligue da tomada quando for adequado.</p></article><article class="tip-card"><span>02</span><h3>Use o ar-condicionado com consciência</h3><p>Manter filtros limpos e uma temperatura confortável ajuda a evitar consumo desnecessário.</p></article><article class="tip-card"><span>03</span><h3>Aproveite a iluminação natural</h3><p>Durante o dia, abra cortinas e persianas e priorize lâmpadas eficientes nos ambientes.</p></article><article class="tip-card"><span>04</span><h3>Acompanhe seus hábitos</h3><p>Observe quais períodos concentram maior consumo e avalie oportunidades de economia.</p></article></div>
+        <div class="section-title compact"><div><span class="eyebrow">FAQ</span><h2>Perguntas frequentes</h2></div></div>
+        <div class="faq-list"><details><summary>O que é o CEGI?</summary><p>É um Centro de Gestão Energética Inteligente que reúne monitoramento do consumo, acompanhamento de custos e recursos de proteção elétrica.</p></details><details><summary>Os valores são atualizados automaticamente?</summary><p>Sim. A página consulta os dados disponibilizados pelo dispositivo através do Blynk em intervalos regulares de aproximadamente cinco segundos.</p></details><details><summary>O que significa potência aparente (VA)?</summary><p>É uma medida da potência elétrica aparente. Ela é apresentada em volt-ampères (VA) e não deve ser confundida com potência ativa em watts (W).</p></details><details><summary>Por que os gráficos históricos são ilustrativos?</summary><p>Para esta demonstração, os gráficos de períodos anteriores utilizam dados fictícios. Eles ajudam a apresentar tendências e a navegação, mas não representam medições históricas armazenadas.</p></details><details><summary>O que acontece quando uma condição elétrica anormal é detectada?</summary><p>Quando a lógica de proteção confirma uma condição fora dos limites configurados, o sistema pode interromper o fornecimento às cargas do protótipo e informar o estado na interface.</p></details><details><summary>O CEGI altera configurações pela página?</summary><p>Não. A página Netlify é somente para visualização. Os controles e as configurações administrativas permanecem no Blynk.</p></details></div>
       </section>
 
-      <section class="section">
-        <div class="section-heading"><span class="section-index blue">05</span><h2>Parâmetros elétricos</h2><span class="section-line"></span><span class="section-note">REDE ELÉTRICA</span></div>
-        <div class="metrics metrics-three">
-          <article class="metric-card electric">
-            <div class="metric-label"><span>TENSÃO</span><span class="metric-symbol">ϟ</span></div>
-            <div class="metric-value"><strong id="voltage">—</strong><small>V</small></div>
-            <div class="metric-foot">Tensão eficaz medida</div>
-          </article>
-          <article class="metric-card electric">
-            <div class="metric-label"><span>CORRENTE</span><span class="metric-symbol">∿</span></div>
-            <div class="metric-value"><strong id="current">—</strong><small>A</small></div>
-            <div class="metric-foot">Corrente eficaz medida</div>
-          </article>
-          <article class="metric-card electric">
-            <div class="metric-label"><span>POTÊNCIA APARENTE</span><span class="metric-symbol">⌁</span></div>
-            <div class="metric-value"><strong id="power">—</strong><small>VA</small></div>
-            <div class="metric-foot">Potência aparente medida</div>
-          </article>
-        </div>
-      </section>
-
-
-
-      <section class="footer-panel">
-        <div class="footer-emblem">C</div>
-        <div><strong>CEGI <span>·</span> SMART ENERGY</strong><p>Monitoramento inteligente para uma gestão consciente da energia.</p></div>
-        <div class="footer-right"><span id="dataSource">FONTE: BLYNK CLOUD</span><span>PAINEL PÚBLICO · SOMENTE LEITURA</span></div>
-      </section>
-      <p class="disclaimer" id="disclaimer">Os valores apresentados dependem da conexão com o dispositivo e podem sofrer atraso de atualização. Painel público somente para visualização.</p>
+      <footer class="footer"><div class="footer-brand"><span class="brand-mark"><i></i><i></i><i></i></span><b>CEGI</b></div><span>Gestão inteligente para uma utilização consciente da energia.</span><small>PAINEL DE VISUALIZAÇÃO · FONTE: BLYNK CLOUD</small></footer>
     </main>
   </div>
-  <script src="/app.js"></script>
-</body>
-</html>
+</div>
+<nav class="mobile-nav" aria-label="Navegação móvel"><button class="active" data-view="inicio"><span>⌂</span>Início</button><button data-view="consumo"><span>▥</span>Consumo</button><button data-view="protecao"><span>⬡</span>Proteção</button><button data-view="notificacoes"><span>♧</span>Avisos<i id="mobileNotificationDot"></i></button><button data-view="ajuda"><span>⋯</span>Mais</button></nav>
+<div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+<script src="/app.js"></script>
+</body></html>
