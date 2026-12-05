@@ -1,33 +1,115 @@
-// Read-only bridge: Netlify reads current telemetry from Blynk. No DEMO selector or admin controls are exposed.
-const REQUIRED_PINS = ["V0","V1","V2","V3","V4","V8","V9","V13","V14","V16","V18","V19"];
-const OPTIONAL_PINS = ["V23","V24","V25","V29"];
+// Ponte somente de leitura: Netlify consulta os valores atuais do Blynk.
+// Controles administrativos e o seletor DEMO permanecem exclusivamente no Blynk.
+const REQUIRED_NUMERIC_PINS = [
+  'V0', 'V1', 'V2', 'V3', 'V4', 'V8', 'V9', 'V13', 'V14', 'V16', 'V18', 'V19'
+];
+const OPTIONAL_NUMERIC_PINS = ['V23', 'V24', 'V25', 'V29'];
+const OPTIONAL_TEXT_PINS = ['V27', 'V28'];
 
-exports.handler = async function () {
+exports.handler = async function handler() {
   const token = process.env.BLYNK_AUTH_TOKEN;
-  const region = process.env.BLYNK_BASE_URL || "https://blynk.cloud";
-  if (!token) return { statusCode:503, headers:cors(), body:JSON.stringify({ok:false,message:"A integração ainda não foi configurada."}) };
+  const baseUrl = (process.env.BLYNK_BASE_URL || 'https://blynk.cloud').replace(/\/$/, '');
+
+  if (!token) {
+    return response(503, {
+      ok: false,
+      message: 'A integração ainda não foi configurada.'
+    });
+  }
+
   try {
-    const readPin = async (pin) => {
-      const url = `${region}/external/api/get?token=${encodeURIComponent(token)}&${pin}`;
-      const response = await fetch(url,{headers:{Accept:"text/plain"}});
-      if (!response.ok) throw new Error(`Blynk respondeu ${response.status} para ${pin}`);
-      const raw = (await response.text()).trim();
-      const value = Number(raw.replace(/^['"]|['"]$/g,""));
-      if (!Number.isFinite(value)) throw new Error(`Valor inválido recebido em ${pin}`);
-      return [pin,value];
-    };
+    const requiredEntries = await Promise.all(REQUIRED_NUMERIC_PINS.map(readNumericPin));
+    const optionalNumericEntries = await Promise.all(
+      OPTIONAL_NUMERIC_PINS.map(async (pin) => {
+        try {
+          return await readNumericPin(pin);
+        } catch (error) {
+          return [pin, null];
+        }
+      })
+    );
+    const optionalTextEntries = await Promise.all(
+      OPTIONAL_TEXT_PINS.map(async (pin) => {
+        try {
+          return await readTextPin(pin);
+        } catch (error) {
+          return [pin, null];
+        }
+      })
+    );
 
-    // Required pins must be available. Optional billing pins may not have
-    // values configured yet; in that case return null and keep telemetry online.
-    const requiredValues = await Promise.all(REQUIRED_PINS.map(readPin));
-    const optionalValues = await Promise.all(OPTIONAL_PINS.map(async (pin) => {
-      try { return await readPin(pin); }
-      catch (_) { return [pin,null]; }
-    }));
+    const values = Object.fromEntries([
+      ...requiredEntries,
+      ...optionalNumericEntries,
+      ...optionalTextEntries
+    ]);
 
-    return {statusCode:200,headers:{...cors(),"Cache-Control":"no-store"},body:JSON.stringify({ok:true,updatedAt:new Date().toISOString(),...Object.fromEntries([...requiredValues,...optionalValues])})};
+    return response(200, {
+      ok: true,
+      updatedAt: new Date().toISOString(),
+      ...values
+    }, { 'Cache-Control': 'no-store, max-age=0' });
   } catch (error) {
-    return {statusCode:502,headers:cors(),body:JSON.stringify({ok:false,message:"Não foi possível obter os dados do Blynk."})};
+    // O detalhe fica nos logs do Netlify; a resposta pública não expõe credenciais.
+    console.error('Falha na leitura obrigatória do Blynk:', error?.message || error);
+    return response(502, {
+      ok: false,
+      message: 'Não foi possível obter os dados do Blynk.'
+    });
+  }
+
+  async function fetchPin(pin) {
+    const url = `${baseUrl}/external/api/get?token=${encodeURIComponent(token)}&${pin}`;
+    const result = await fetch(url, { headers: { Accept: 'text/plain' } });
+    const raw = (await result.text()).trim();
+    if (!result.ok || isApiError(raw)) {
+      throw new Error(`Blynk respondeu ${result.status} para ${pin}: ${raw.slice(0, 160)}`);
+    }
+    return unwrap(raw);
+  }
+
+  async function readNumericPin(pin) {
+    const raw = await fetchPin(pin);
+    if (raw === '') throw new Error(`O datastream ${pin} não possui valor.`);
+    const value = Number(raw);
+    if (!Number.isFinite(value)) throw new Error(`Valor numérico inválido em ${pin}.`);
+    return [pin, value];
+  }
+
+  async function readTextPin(pin) {
+    const value = await fetchPin(pin);
+    if (!value) throw new Error(`O datastream ${pin} não possui valor.`);
+    return [pin, value];
   }
 };
-function cors(){return {"Content-Type":"application/json","Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type"};}
+
+function unwrap(value) {
+  const raw = String(value ?? '').trim();
+  if (raw.length >= 2 && ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'")))) {
+    return raw.slice(1, -1).trim();
+  }
+  return raw;
+}
+
+function isApiError(value) {
+  const raw = String(value || '').trim();
+  if (!raw.startsWith('{')) return false;
+  try {
+    const parsed = JSON.parse(raw);
+    return Boolean(parsed?.error || parsed?.message);
+  } catch (_) {
+    return false;
+  }
+}
+
+function response(statusCode, payload, extraHeaders = {}) {
+  return {
+    statusCode,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store, max-age=0',
+      ...extraHeaders
+    },
+    body: JSON.stringify(payload)
+  };
+}
