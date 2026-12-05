@@ -3,8 +3,7 @@
 const REQUIRED_NUMERIC_PINS = [
   'V0', 'V1', 'V2', 'V3', 'V4', 'V8', 'V9', 'V13', 'V14', 'V16', 'V18', 'V19'
 ];
-const OPTIONAL_NUMERIC_PINS = ['V23', 'V24', 'V25', 'V29'];
-const OPTIONAL_TEXT_PINS = ['V27', 'V28'];
+const OPTIONAL_NUMERIC_PINS = ['V23', 'V29'];
 
 exports.handler = async function handler() {
   const token = process.env.BLYNK_AUTH_TOKEN;
@@ -28,20 +27,9 @@ exports.handler = async function handler() {
         }
       })
     );
-    const optionalTextEntries = await Promise.all(
-      OPTIONAL_TEXT_PINS.map(async (pin) => {
-        try {
-          return await readTextPin(pin);
-        } catch (error) {
-          return [pin, null];
-        }
-      })
-    );
-
     const values = Object.fromEntries([
       ...requiredEntries,
-      ...optionalNumericEntries,
-      ...optionalTextEntries
+      ...optionalNumericEntries
     ]);
 
     return response(200, {
@@ -76,11 +64,6 @@ exports.handler = async function handler() {
     return [pin, value];
   }
 
-  async function readTextPin(pin) {
-    const value = await fetchPin(pin);
-    if (!value) throw new Error(`O datastream ${pin} não possui valor.`);
-    return [pin, value];
-  }
 };
 
 function unwrap(value) {
