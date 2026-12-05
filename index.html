@@ -51,8 +51,8 @@
         </div>
         <div class="section-title"><div><span class="eyebrow">VISÃO GERAL</span><h2>Resumo do seu lar</h2></div><span class="section-date" id="todayLabel">HOJE</span></div>
         <div class="overview-grid">
-          <article class="data-card primary-card"><div class="card-top"><span>CONSUMO DE HOJE</span><span class="card-glyph">ϟ</span></div><div class="big-value"><b id="todayKwh">—</b><small>kWh</small></div><p>Energia consumida no dia</p><div class="card-bottom"><span id="dailyChange">—</span><span>vs. ontem</span></div></article>
-          <article class="data-card"><div class="card-top"><span>CUSTO ACUMULADO</span><span class="card-glyph blue">R$</span></div><div class="big-value"><b id="cost">—</b></div><p>Estimativa conforme tarifa configurada</p><div class="card-bottom"><span id="rate">—</span><span>R$/kWh</span></div></article>
+          <article class="data-card primary-card"><div class="card-top"><span>CONSUMO DE HOJE</span><span class="card-glyph">ϟ</span></div><div class="big-value"><b id="todayKwh">—</b><small>kWh</small></div><p>Energia consumida no dia</p><div class="yesterday-reference"><span>ONTEM</span><b id="yesterdayKwh">—</b><small>kWh</small></div><div class="card-bottom"><span id="dailyChange">—</span><span>vs. ontem</span></div></article>
+          <article class="data-card"><div class="card-top"><span>CUSTO ACUMULADO</span><span class="card-glyph blue">R$</span></div><div class="big-value"><b id="cost">—</b></div><p>Estimativa do custo de energia</p><div class="card-bottom"><span id="rate">—</span><span>R$/kWh</span></div></article>
           <article class="data-card supply-card" id="supplyCard"><div class="card-top"><span>ESTADO DO FORNECIMENTO</span><span class="state-pill" id="supplyPill">AGUARDANDO</span></div><div class="supply-main"><span class="supply-symbol">⌂</span><div><b id="supplyTitle">Aguardando estado</b><p id="supplyDescription">O estado será atualizado pelo dispositivo.</p></div></div><div class="card-bottom"><span id="protectionSummary">Proteção em monitoramento</span></div></article>
         </div>
         <div class="section-title compact"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Indicadores elétricos</h2></div><button class="text-link" data-go="protecao">Ver proteção <span>→</span></button></div>
@@ -66,8 +66,6 @@
           <article class="panel" id="homeBillingPanel">
             <div class="panel-heading"><div><span class="eyebrow">ECONOMIA</span><h3>Acompanhamento da fatura</h3></div><button class="text-link" data-go="consumo">Detalhes →</button></div>
             <div class="bill-preview"><div><small>FATURA ANTERIOR</small><b id="previousBill">—</b></div><div><small>PRÓXIMA FATURA</small><b id="projectedBill">—</b></div></div>
-            <div class="cycle-row"><span id="billingDays">—</span><small id="billingDaysCaption">Ciclo de faturamento</small></div>
-            <small class="billing-dates" id="homeBillingDates"></small>
           </article>
           <article class="panel notification-preview"><div class="panel-heading"><div><span class="eyebrow">ATIVIDADE</span><h3>Notificações recentes</h3></div><button class="text-link" data-go="notificacoes">Ver todas →</button></div><div id="homeNotifications" class="empty-state small-empty">Novos avisos aparecerão aqui.</div></article>
         </div>
@@ -84,17 +82,17 @@
         </div>
         <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">EVOLUÇÃO DO CONSUMO</span><h3 id="chartTitle">Consumo ao longo do dia</h3></div><span class="legend"><i></i>Consumo (kWh)</span></div><div class="chart-scroll" id="chartScroll"><div class="chart-wrap" id="consumptionChart" aria-label="Gráfico de consumo"></div></div></article>
         <div class="section-title compact"><div><span class="eyebrow">GESTÃO FINANCEIRA</span><h2>Custos e faturamento</h2></div></div>
-        <div class="stats-grid"><article class="data-card"><span class="card-top">CUSTO ACUMULADO</span><div class="big-value"><b id="economyCost">—</b></div><p>Custo atual de energia</p></article><article class="data-card"><span class="card-top">TARIFA CONFIGURADA</span><div class="big-value"><b id="economyRate">—</b><small>R$/kWh</small></div><p>Tarifa de energia</p></article><article class="data-card" id="economicLimitCard"><span class="card-top">LIMITE ECONÔMICO</span><div class="big-value"><b id="economyLimit">—</b></div><p>Limite financeiro definido</p></article></div>
+        <div class="stats-grid"><article class="data-card"><span class="card-top">CUSTO ACUMULADO</span><div class="big-value"><b id="economyCost">—</b></div><p>Custo atual de energia</p></article><article class="data-card"><span class="card-top">TARIFA DE ENERGIA</span><div class="big-value"><b id="economyRate">—</b><small>R$/kWh</small></div><p>Tarifa de energia</p></article><article class="data-card" id="economicLimitCard"><span class="card-top">LIMITE ECONÔMICO</span><div class="big-value"><b id="economyLimit">—</b></div><p>Limite financeiro definido</p></article></div>
         <div class="billing-grid">
           <article class="panel billing-event-card" id="previousBillCard"><span class="eyebrow">FATURA ANTERIOR</span><h3 class="bill-amount" id="billPreviousLarge">—</h3><p>Valor da última fatura.</p></article>
-          <article class="panel billing-event-card" id="projectionBillCard"><span class="eyebrow">PRÓXIMA FATURA</span><h3 class="bill-amount" id="billProjectionLarge">—</h3><p>Estimativa para o ciclo atual.</p></article>
-          <article class="panel" id="billingCycleCard"><span class="eyebrow">CICLO DE FATURAMENTO</span><h3 class="bill-amount" id="billCycleLarge">—</h3><p id="billCycleCaption">Aguardando as datas do ciclo.</p><small class="billing-dates" id="billingDateRange"></small></article>
+          <article class="panel billing-event-card" id="projectionBillCard"><span class="eyebrow">PRÓXIMA FATURA</span><h3 class="bill-amount" id="billProjectionLarge">—</h3><p>Estimativa da próxima fatura.</p></article>
+          
         </div>
         <article class="panel comparison-panel" id="comparisonPanel">
           <div class="panel-heading"><div><span class="eyebrow">COMPARAÇÃO</span><h3>Custo atual e última fatura</h3></div><b id="costVsPrevious">—</b></div>
           <div class="comparison-values"><div><small>CUSTO ATUAL</small><strong id="compareCurrent">—</strong></div><div><small>FATURA ANTERIOR</small><strong id="comparePrevious">—</strong></div><div><small>DIFERENÇA</small><strong id="compareDifference">—</strong></div></div>
           <div class="comparison-track" id="billingBarTrack"><span id="billingBar"></span></div>
-          <p id="billingCaption">A comparação aparecerá quando o valor da fatura anterior estiver configurado.</p>
+          <p id="billingCaption">Compare o custo atual com o valor da sua última fatura.</p>
         </article>
       </section>
 

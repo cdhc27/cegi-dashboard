@@ -41,3 +41,5 @@
   .notification-toolbar .primary-button,.notification-toolbar .secondary-button{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.event-highlight,.value-updated{animation:none!important}}
+
+.yesterday-reference{display:flex;align-items:baseline;gap:7px;margin-top:11px;padding-top:9px;border-top:1px solid #ffffff0c;color:#8b9a90}.yesterday-reference span{font:8px 'DM Mono',monospace;letter-spacing:.1em;color:#8b9a90}.yesterday-reference b{font:600 15px Manrope,Arial,sans-serif;color:#edf5ef;font-variant-numeric:tabular-nums}.yesterday-reference small{font:9px 'DM Mono',monospace;color:#8b9a90}

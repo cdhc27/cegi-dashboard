@@ -261,21 +261,10 @@ $('markAllRead')?.addEventListener('click', () => {
   renderNotifications();
 });
 
-function formatBlynkDate(value) {
-  if (typeof value !== 'string' || !value.trim()) return '';
-  const match = value.trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
-  return match ? `${match[1]}/${match[2]}/${match[3]}` : value.trim();
-}
-
 function renderBilling(data) {
   const previousBill = numeric(data.V23);
   const projection = numeric(data.V29);
   const cost = numeric(data.V4);
-  const elapsed = numeric(data.V24);
-  const cycleDays = numeric(data.V25);
-  const startDate = formatBlynkDate(data.V27);
-  const endDate = formatBlynkDate(data.V28);
-  const dateRange = startDate && endDate ? `${startDate} — ${endDate}` : startDate ? `Início: ${startDate}` : endDate ? `Término: ${endDate}` : '';
 
   text('previousBill', money(previousBill), true);
   text('projectedBill', money(projection), true);
@@ -283,20 +272,6 @@ function renderBilling(data) {
   text('billProjectionLarge', money(projection), true);
   text('compareCurrent', money(cost));
   text('comparePrevious', money(previousBill));
-  text('homeBillingDates', dateRange);
-  text('billingDateRange', dateRange);
-
-  if (startDate && endDate && elapsed !== null && cycleDays !== null && cycleDays > 0) {
-    text('billingDays', `${fmt(elapsed, 0)} / ${fmt(cycleDays, 0)}`);
-    text('billingDaysCaption', 'Dias decorridos do ciclo de faturamento');
-    text('billCycleLarge', `${fmt(elapsed, 0)} / ${fmt(cycleDays, 0)}`);
-    text('billCycleCaption', `${fmt(elapsed, 0)} dias decorridos de ${fmt(cycleDays, 0)} dias.`);
-  } else {
-    text('billingDays', '—');
-    text('billingDaysCaption', 'Ciclo de faturamento');
-    text('billCycleLarge', dateRange ? 'Datas definidas' : '—');
-    text('billCycleCaption', dateRange ? 'Aguardando o cálculo dos dias do ciclo.' : 'Configure as datas de início e término no Blynk.');
-  }
 
   const comparison = $('comparisonPanel');
   if (previousBill !== null && previousBill > 0 && cost !== null) {
@@ -316,11 +291,11 @@ function renderBilling(data) {
     }
     comparison?.classList.toggle('comparison-over', percent >= 100);
   } else {
-    text('costVsPrevious', 'Aguardando valor');
+    text('costVsPrevious', '—');
     text('compareDifference', '—');
     $('billingBar').style.width = '0%';
     $('billingBarTrack').classList.remove('over-limit');
-    text('billingCaption', 'Informe o valor da fatura anterior no Blynk para comparar os custos.');
+    text('billingCaption', 'Acompanhe a evolução do custo em relação à sua última fatura.');
     comparison?.classList.remove('comparison-over');
   }
 }
@@ -444,7 +419,7 @@ function detectChanges(data) {
 
 function updateUI(data) {
   text('todayKwh', fmt(data.V13), true);
-  text('referenceKwh', fmt(data.V16), true);
+  text('yesterdayKwh', fmt(data.V16), true);
   text('totalKwh', fmt(data.V3, 3), true);
   text('cost', money(data.V4), true);
   text('rate', fmt(data.V8), true);
